@@ -1,0 +1,83 @@
+W1208 04:10:39.888000 3810262 site-packages/torch/distributed/elastic/agent/server/api.py:719] Received Signals.SIGINT death signal, shutting down workers
+W1208 04:10:39.889000 3810262 site-packages/torch/distributed/elastic/multiprocessing/api.py:897] Sending process 3810328 closing signal SIGINT
+Traceback (most recent call last):
+  File "/home/koreaai/OmniSVG/Qwen3-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 28, in <module>
+    from trainer import replace_qwen2_vl_attention_class # What is this...?
+  File "/home/koreaai/OmniSVG/Qwen3-VL/qwen-vl-finetune/qwenvl/train/trainer.py", line 6, in <module>
+    from transformers import Trainer
+  File "<frozen importlib._bootstrap>", line 1075, in _handle_fromlist
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2317, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2345, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/transformers/trainer.py", line 42, in <module>
+    from .integrations import (
+  File "<frozen importlib._bootstrap>", line 1075, in _handle_fromlist
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2317, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2345, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/transformers/integrations/integration_utils.py", line 44, in <module>
+    from .. import PreTrainedModel, TrainingArguments
+  File "<frozen importlib._bootstrap>", line 1075, in _handle_fromlist
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2317, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2345, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/transformers/modeling_utils.py", line 56, in <module>
+    from .integrations.flash_paged import paged_attention_forward
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 879, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1012, in get_code
+  File "<frozen importlib._bootstrap_external>", line 672, in _compile_bytecode
+KeyboardInterrupt
+W1208 04:10:40.202000 3810262 site-packages/torch/distributed/elastic/multiprocessing/api.py:897] Sending process 3810328 closing signal SIGTERM
+Traceback (most recent call last):
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/agent/server/api.py", line 711, in run
+    result = self._invoke_run(role)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/agent/server/api.py", line 870, in _invoke_run
+    time.sleep(monitor_interval)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/api.py", line 84, in _terminate_process_handler
+    raise SignalException(f"Process {os.getpid()} got signal: {sigval}", sigval=sigval)
+torch.distributed.elastic.multiprocessing.api.SignalException: Process 3810262 got signal: 2
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/koreaai/miniconda3/envs/omnisvg/bin/torchrun", line 7, in <module>
+    sys.exit(main())
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/run.py", line 918, in main
+    run(args)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/run.py", line 909, in run
+    elastic_launch(
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 138, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 260, in launch_agent
+    result = agent.run()
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/metrics/api.py", line 137, in wrapper
+    result = f(*args, **kwargs)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/agent/server/api.py", line 720, in run
+    self._shutdown(e.sigval)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/agent/server/local_elastic_agent.py", line 372, in _shutdown
+    self._pcontext.close(death_sig)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/api.py", line 572, in close
+    self._close(death_sig=death_sig, timeout=timeout)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/api.py", line 909, in _close
+    handler.proc.wait(time_to_wait)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/subprocess.py", line 1953, in _wait
+    time.sleep(delay)
+  File "/home/koreaai/miniconda3/envs/omnisvg/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/api.py", line 84, in _terminate_process_handler
+    raise SignalException(f"Process {os.getpid()} got signal: {sigval}", sigval=sigval)
+torch.distributed.elastic.multiprocessing.api.SignalException: Process 3810262 got signal: 2

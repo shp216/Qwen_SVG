@@ -4,6 +4,7 @@
 MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}
 MASTER_PORT=${MASTER_PORT:-$(shuf -i 20001-29999 -n 1)}
 NNODES=${WORLD_SIZE:-1}
+NPROC_PER_NODE=${NPROC_PER_NODE:-2}
 
 # DeepSpeed configuration
 deepspeed=./scripts/zero3.json
@@ -12,19 +13,19 @@ deepspeed=./scripts/zero3.json
 llm=Qwen/Qwen2.5-VL-3B-Instruct  # Using HuggingFace model ID
 
 # Training hyperparameters
-lr=2e-7
-batch_size=4
-grad_accum_steps=4
+lr=3e-4
+batch_size=8
+grad_accum_steps=8
 
 # Training entry point
 entry_file=qwenvl/train/train_qwen.py
 
 # Dataset configuration (replace with public dataset names)
-datasets=public_dataset1,public_dataset2
+datasets=mmsvg_illustration
 
 # Output configuration
 run_name="qwen2vl-baseline"
-output_dir=./output
+output_dir=./checkpoints2
 
 # Training arguments
 args="
@@ -33,25 +34,25 @@ args="
     --dataset_use ${datasets} \
     --data_flatten True \
     --tune_mm_vision False \
-    --tune_mm_mlp True \
+    --tune_mm_mlp False \
     --tune_mm_llm True \
     --bf16 \
     --output_dir ${output_dir} \
-    --num_train_epochs 0.5 \
+    --num_train_epochs 10 \
     --per_device_train_batch_size ${batch_size} \
     --per_device_eval_batch_size $((batch_size*2)) \
     --gradient_accumulation_steps ${grad_accum_steps} \
     --max_pixels 50176 \
     --min_pixels 784 \
-    --eval_strategy "no" \
+    --eval_strategy "epoch" \
     --save_strategy "steps" \
     --save_steps 1000 \
-    --save_total_limit 1 \
+    --save_total_limit 10 \
     --learning_rate ${lr} \
-    --weight_decay 0 \
+    --weight_decay 0.1 \
     --warmup_ratio 0.03 \
     --max_grad_norm 1 \
-    --lr_scheduler_type "cosine" \
+    --lr_scheduler_type "linear" \
     --logging_steps 1 \
     --model_max_length 8192 \
     --gradient_checkpointing True \

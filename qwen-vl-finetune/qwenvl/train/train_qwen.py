@@ -25,7 +25,9 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent.parent
 sys.path.append(str(project_root))
 
-from trainer import replace_qwen2_vl_attention_class
+from trainer import replace_qwen2_vl_attention_class # What is this...?
+from decoder import load_config  # 방금 class에 있던 함수 재사용
+
 
 from transformers import (
     Qwen2VLForConditionalGeneration,
@@ -33,7 +35,7 @@ from transformers import (
     Qwen3VLForConditionalGeneration,
     Qwen3VLMoeForConditionalGeneration
 )
-from qwenvl.data.data_processor import make_supervised_data_module
+from qwenvl.data.data_processor_omnisvg import make_supervised_data_module
 from qwenvl.train.argument import (
     ModelArguments,
     DataArguments,
@@ -99,6 +101,19 @@ def train(attn_implementation="flash_attention_2"):
 
     local_rank = training_args.local_rank
     os.makedirs(training_args.output_dir, exist_ok=True)
+    
+    config_data = load_config(getattr(model_args, "omnisvg_config_path", None))
+
+    # 공통 model 설정 (bos/eos/pad)
+    model_cfg = config_data.get("model", {})
+    bos_id = model_cfg["bos_token_id"]
+    eos_id = model_cfg["eos_token_id"]
+    pad_id = model_cfg["pad_token_id"]
+
+    # 4B 설정에서 vocab_size 읽기
+    omni_model_size = "4B"
+    vocab_size = config_data["models"][omni_model_size]["model"]["vocab_size"]  # 197000
+
 
     if "qwen3" in model_args.model_name_or_path.lower() and "a" in Path(model_args.model_name_or_path.rstrip("/")).name.lower():
         model = Qwen3VLMoeForConditionalGeneration.from_pretrained(
@@ -132,6 +147,14 @@ def train(attn_implementation="flash_attention_2"):
             dtype=(torch.bfloat16 if training_args.bf16 else None),
         )
         data_args.model_type = "qwen2vl"
+        
+    # 3) OmniSVG vocab 크기에 맞게 임베딩 리사이즈
+    model.resize_token_embeddings(vocab_size)
+
+    # 4) special token id 맞춰주기
+    model.config.bos_token_id = bos_id
+    model.config.eos_token_id = eos_id
+    model.config.pad_token_id = pad_id
 
     print(f'the initlized model is {model_args.model_name_or_path} the class is {model.__class__.__name__}')
     processor = AutoProcessor.from_pretrained(
@@ -159,6 +182,16 @@ def train(attn_implementation="flash_attention_2"):
         padding_side="right",
         use_fast=False,
     )
+    
+    tokenizer.pad_token_id = pad_id
+    tokenizer.eos_token_id = eos_id
+    # bos_token은 텍스트 prefix에서는 거의 안 써서 None이어도 상관없지만,
+    # 굳이 맞추고 싶으면:
+    # tokenizer.bos_token_id = bos_id
+
+    model.config.bos_token_id = bos_id
+    model.config.eos_token_id = eos_id
+    model.config.pad_token_id = pad_id
 
     if training_args.lora_enable:
         from peft import LoraConfig, get_peft_model, TaskType
@@ -190,7 +223,7 @@ def train(attn_implementation="flash_attention_2"):
 
     if list(pathlib.Path(training_args.output_dir).glob("checkpoint-*")):
         logging.info("checkpoint found, resume training")
-        trainer.train(resume_from_checkpoint=True)
+        trainer.train(resume_from_checkpoint=False)
     else:
         trainer.train()
     trainer.save_state()

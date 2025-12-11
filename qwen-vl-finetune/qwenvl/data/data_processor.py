@@ -208,11 +208,17 @@ def preprocess_qwen_visual(
 
     source = sources[0]
     base_path = Path(source.get("data_path", ""))
+    # print("#################################################################################################")
+    # print("source: ", source)
     messages = _build_messages(source, base_path)
+    #print("messages: ", messages)
 
     full_result = processor.apply_chat_template(
         messages, tokenize=True, return_dict=True, return_tensors="pt"
     )
+    
+    #print("full_result: ", full_result)
+    #print("#################################################################################################")
 
     input_ids = full_result["input_ids"]
     if isinstance(input_ids, list):
@@ -267,7 +273,7 @@ class LazySupervisedDataset(Dataset):
             raise ValueError(f"model_type: {data_args.model_type} not supported")
 
         list_data_dict = []
-
+            
         for data in dataset_list:
             file_format = data["annotation_path"].split(".")[-1]
             if file_format == "jsonl":
@@ -291,6 +297,28 @@ class LazySupervisedDataset(Dataset):
             list_data_dict += annotations
 
         rank0_print(f"Total training samples: {len(list_data_dict)}")
+        
+    # list_data_dict = [
+    #     {
+    #         "id": "svg_sample_007",
+    #         "image": "render_007.png",
+    #         "svg_file": "output_007.svg",
+    #         "data_path": "/mnt/data/svg_triplets/files/",
+    #         "conversations": [
+    #             {
+    #                 "from": "human",
+    #                 "value": "파란색 삼각형과 노란색 사각형을 그려줘. [Image]" # 텍스트 프롬프트, [Image]는 PNG 렌더링 이미지를 지칭
+    #             },
+    #             {
+    #                 "from": "gpt",
+    #                 # 실제 학습 시 _get_item에서 이 부분은 정답 SVG 텍스트로 대체/삽입됩니다. 
+    #                 # 여기서는 플레이스홀더 역할
+    #                 "value": "<sos_svg> <svg_code> ... </eos_svg>" 
+    #             }
+    #         ]
+    #     },
+    #     # ... 다음 샘플 (id: svg_sample_008)
+    # ]
 
         random.shuffle(list_data_dict)  # Randomly shuffle the data for training
 
@@ -388,12 +416,16 @@ class LazySupervisedDataset(Dataset):
             raise e
 
     def _get_item(self, sources) -> Dict[str, torch.Tensor]:
-        data_dict = preprocess_qwen_visual(
+        # print("################################################################################################")
+        # print("sources: ", sources)
+        data_dict = preprocess_qwen_visual( #sources (샘플 딕셔너리)를 받아 텍스트 토큰화와 이미지/비디오 로딩 및 전처리를 수행
             sources,
             self.processor,
         )
+        # print("data_dict: ", data_dict)
+        # print("################################################################################################")
 
-        seq_len = data_dict["input_ids"][0].size(0)
+        seq_len = data_dict["input_ids"][0].size(0) #텍스트 및 시각 토큰이 모두 포함된 총 입력 토큰의 길이
 
         if "image_grid_thw" in data_dict:
             grid_thw = data_dict.get("image_grid_thw")
@@ -678,13 +710,14 @@ class FlattenedDataCollatorForSupervisedDataset(DataCollatorForSupervisedDataset
 
 def make_supervised_data_module(processor, data_args) -> Dict:
     """Make dataset and collator for supervised fine-tuning."""
-    train_dataset = LazySupervisedDataset(processor, data_args=data_args)
+    train_dataset = LazySupervisedDataset(processor, data_args=data_args) # data를 한번에 다 올리지 않고 필요할 때마다 불러옴
     if data_args.data_flatten or data_args.data_packing:
-        data_collator = FlattenedDataCollatorForSupervisedDataset(processor.tokenizer)
+        print("Using FlattenedDataCollatorForSupervisedDataset")
+        data_collator = FlattenedDataCollatorForSupervisedDataset(processor.tokenizer) # 데이터를 flatten해서 다 붙여준다음에 모델이 각 시퀀스의 경계를 인식하도록 함
         return dict(
             train_dataset=train_dataset, eval_dataset=None, data_collator=data_collator
         )
-    data_collator = DataCollatorForSupervisedDataset(processor.tokenizer)
+    data_collator = DataCollatorForSupervisedDataset(processor.tokenizer) # 배치내에서 가장 긴 시퀀스에 맞게 패딩을 해주는 역할
     return dict(
         train_dataset=train_dataset, eval_dataset=None, data_collator=data_collator
     )
